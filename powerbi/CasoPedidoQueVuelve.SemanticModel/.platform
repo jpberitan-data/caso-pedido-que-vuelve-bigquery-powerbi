@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "CasoPedidoQueVuelve"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d16d3de7-5ca2-51f9-bda5-ec2073422ab0"
+  }
+}

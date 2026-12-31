@@ -1,0 +1,12 @@
+relationship 05e11099-438c-5250-bb1f-1566c056d6da
+	fromColumn: Pedidos.fecha_pedido
+	toColumn: Calendario.Date
+
+relationship 8189b9ea-7832-54a6-9a07-407d62e89a5b
+	fromColumn: Pedidos.cod_ruta
+	toColumn: Rutas.cod_ruta
+
+relationship 15f9e804-819a-54f9-9ba2-302e07bfc463
+	fromColumn: Visitas.nro_pedido
+	toColumn: Pedidos.nro_pedido
+

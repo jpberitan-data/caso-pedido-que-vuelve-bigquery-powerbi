@@ -1,0 +1,244 @@
+table Medidas
+	lineageTag: 6f137b28-f035-58e3-b82f-271c727f4430
+
+	measure 'Pedidos entregados' = COUNTROWS ( Pedidos )
+		formatString: #,0
+		displayFolder: Base
+		lineageTag: 8bb322d4-7253-5d3b-bf96-588fdafd3519
+
+	/// Pedidos que volvieron al menos una vez antes de entregarse.
+	measure 'Volvieron' = CALCULATE ( [Pedidos entregados], KEEPFILTERS ( Pedidos[veces_que_volvio] > 0 ) )
+		formatString: #,0
+		displayFolder: Base
+		lineageTag: a70a7b65-237e-5c9d-bc89-b714bdf51554
+
+	/// Parte de los pedidos que volvió al menos una vez.
+	measure 'Vuelve' = DIVIDE ( [Volvieron], [Pedidos entregados] )
+		formatString: 0.0%
+		displayFolder: Base
+		lineageTag: bc8c46c1-6829-5281-8909-ff984e03a14b
+
+	/// Viaje de nuevo, reprogramar y mercadería perdida.
+	measure 'Costo de volver' = SUM ( Pedidos[costo_de_volver] )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Base
+		lineageTag: 7d6566e9-82c0-5dfd-8fa7-f4d4bed927d0
+
+	measure 'Costo por mes' = DIVIDE ( [Costo de volver], DISTINCTCOUNT ( Calendario[AñoMesNum] ) )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Base
+		lineageTag: 8b4db544-541b-5fc8-9991-1111b741541e
+
+	/// Ganancia media de un pedido entregado a la primera.
+	measure 'Deja si sale bien' = CALCULATE ( AVERAGE ( Pedidos[dejo] ), KEEPFILTERS ( Pedidos[veces_que_volvio] = 0 ) )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Base
+		lineageTag: 0072d7a0-c7d6-535b-9ea4-8ab10f8865e2
+
+	/// Ganancia media de un pedido que volvió, ya con ese costo restado.
+	measure 'Deja si vuelve' = CALCULATE ( AVERAGE ( Pedidos[dejo] ), KEEPFILTERS ( Pedidos[veces_que_volvio] > 0 ) )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Base
+		lineageTag: c68208e6-b024-589c-af7d-3401e928f6b2
+
+	measure 'Terminaron en pérdida' = CALCULATE ( [Pedidos entregados], KEEPFILTERS ( Pedidos[dejo] < 0 ) )
+		formatString: #,0
+		displayFolder: Base
+		lineageTag: 04fcbd0a-8bea-51e5-9150-c23d2d0f12a0
+
+	measure 'Texto vuelve' = FORMAT ( COALESCE ( [Volvieron], 0 ), "#,0", "es-ES" ) & " de " & FORMAT ( COALESCE ( [Pedidos entregados], 0 ), "#,0", "es-ES" ) & " pedidos"
+		displayFolder: Formato
+		lineageTag: 9f392c5e-84bc-564a-be10-bb9815ebb948
+
+	measure 'Texto deja' = IF ( ISBLANK ( [Deja si sale bien] ), "ninguno salió bien", "si sale bien deja " & FORMAT ( [Deja si sale bien], "$ #,0;-$ #,0;$ 0", "es-ES" ) )
+		displayFolder: Formato
+		lineageTag: 45487262-145a-5a9d-89d7-c915625df8f1
+
+	measure 'Texto costo' = FORMAT ( COALESCE ( [Costo de volver], 0 ), "$ #,0;-$ #,0;$ 0", "es-ES" ) & " en " & DISTINCTCOUNT ( Calendario[AñoMesNum] ) & IF ( DISTINCTCOUNT ( Calendario[AñoMesNum] ) = 1, " mes", " meses" )
+		displayFolder: Formato
+		lineageTag: eaafe3fb-9f87-5510-90b2-cc6144cf2c0f
+
+	measure 'Texto pérdida' = "de " & FORMAT ( COALESCE ( [Volvieron], 0 ), "#,0", "es-ES" ) & IF ( [Volvieron] = 1, " que volvió", " que volvieron" )
+		displayFolder: Formato
+		lineageTag: e92a5b5a-c5cc-5184-b628-6a678123e818
+
+	/// De lo que dejaba un pedido a lo que dejó después de volver. Promedio de los que volvieron.
+	measure 'Por pedido' =
+			SWITCH (
+			    SELECTEDVALUE ( Pasos[Valor] ),
+			    1, CALCULATE ( AVERAGE ( Pedidos[dejaba] ), KEEPFILTERS ( Pedidos[veces_que_volvio] > 0 ) ),
+			    2, -1 * DIVIDE ( CALCULATE ( SUM ( Visitas[costo_viaje] ), Visitas[volvio] = 1 ), [Volvieron] ),
+			    3, -1 * DIVIDE ( CALCULATE ( SUM ( Visitas[costo_reprogramar] ), Visitas[volvio] = 1 ), [Volvieron] ),
+			    4, -1 * DIVIDE ( CALCULATE ( SUM ( Visitas[mercaderia_perdida] ), Visitas[volvio] = 1 ), [Volvieron] )
+			)
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Base
+		lineageTag: 1fff4d92-8420-5464-b47d-cf70829be0bf
+
+	/// Visitas que terminaron con el pedido de vuelta en el depósito.
+	measure 'Veces' = CALCULATE ( COUNTROWS ( Visitas ), KEEPFILTERS ( Visitas[volvio] = 1 ) )
+		formatString: #,0
+		displayFolder: Motivos
+		lineageTag: 837cbbb9-b185-5032-a11b-17cff3cff382
+
+	measure 'Costo' = CALCULATE ( SUM ( Visitas[costo_de_volver] ), KEEPFILTERS ( Visitas[volvio] = 1 ) )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Motivos
+		lineageTag: 234fda12-0cb5-5dc0-b112-4a31cca30a31
+
+	measure 'Cuesta cada vez' = DIVIDE ( [Costo], [Veces] )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Motivos
+		lineageTag: d88c736e-6a5b-57cc-9132-2ad4493eb98c
+
+	measure 'Veces que se dañó' = CALCULATE ( [Veces], KEEPFILTERS ( Visitas[resultado] = "Producto dañado" ) )
+		formatString: #,0
+		displayFolder: Motivos
+		lineageTag: 7c789bce-bb24-5f81-bca5-93e959045082
+
+	measure 'Costo del daño' = CALCULATE ( [Costo], KEEPFILTERS ( Visitas[resultado] = "Producto dañado" ) )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Motivos
+		lineageTag: e04b2eb3-3fbc-5615-87c1-9b956272d01b
+
+	/// Pedidos con al menos una rotura, sobre los pedidos de ese rubro.
+	measure 'Se daña' = DIVIDE ( CALCULATE ( DISTINCTCOUNT ( Visitas[nro_pedido] ), KEEPFILTERS ( Visitas[resultado] = "Producto dañado" ) ), [Pedidos entregados] )
+		formatString: 0.0%
+		displayFolder: Motivos
+		lineageTag: 78c02d65-e14e-53ee-9592-4db75f48d6a6
+
+	/// Lo que se deja de perder si el daño baja en esa parte.
+	measure 'Ahorro por mes' = SELECTEDVALUE ( Baja[Valor], 50 ) / 100 * DIVIDE ( [Costo del daño], DISTINCTCOUNT ( Calendario[AñoMesNum] ) )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Motivos
+		lineageTag: 9e081f4c-e1ce-5002-a797-9204ceb705c5
+
+	measure 'Texto ahorro' = "hoy el daño cuesta " & FORMAT ( COALESCE ( DIVIDE ( [Costo del daño], DISTINCTCOUNT ( Calendario[AñoMesNum] ) ), 0 ), "$ #,0;-$ #,0;$ 0", "es-ES" ) & " por mes"
+		displayFolder: Formato
+		lineageTag: bd0eaf41-6524-57a7-a4f7-8e34074ef58a
+
+	/// Días entre el pedido y la entrega.
+	measure 'Espera promedio' = AVERAGE ( Pedidos[dias_de_espera] )
+		formatString: #,0.0
+		displayFolder: Espera
+		lineageTag: 6810ab5e-d2ab-5877-af4c-450869bc1e43
+
+	measure 'La mitad esperó hasta' = MEDIAN ( Pedidos[dias_de_espera] )
+		formatString: #,0
+		displayFolder: Espera
+		lineageTag: 03ef39ff-163a-54bf-b5d9-b8baa1c4e1ec
+
+	measure 'Nueve de cada diez, hasta' = PERCENTILE.INC ( Pedidos[dias_de_espera], 0.9 )
+		formatString: #,0
+		displayFolder: Espera
+		lineageTag: d3bc3cd4-1771-575a-a0e8-2f4b099e5a26
+
+	/// Entregados en la fecha prometida o antes.
+	measure 'A tiempo' = DIVIDE ( CALCULATE ( [Pedidos entregados], KEEPFILTERS ( Pedidos[a_tiempo] = TRUE () ) ), [Pedidos entregados] )
+		formatString: 0.0%
+		displayFolder: Espera
+		lineageTag: 1c7fcc9c-7aac-59f6-9496-729da667d0cd
+
+	measure 'Esperaron 3 días' = CALCULATE ( [Pedidos entregados], KEEPFILTERS ( Pedidos[dias_de_espera] = 3 ) )
+		formatString: #,0
+		displayFolder: Espera
+		lineageTag: ddb25ce0-e31b-50c6-86e0-c40b7020baf8
+
+	measure 'Esperaron más o menos que eso' = CALCULATE ( [Pedidos entregados], KEEPFILTERS ( Pedidos[dias_de_espera] <> 3 ) )
+		formatString: #,0
+		displayFolder: Espera
+		lineageTag: 46486733-a818-5267-bf9c-95e4be1c4a43
+
+	/// La primera vez que salió cada pedido.
+	measure 'Primeras visitas' = CALCULATE ( COUNTROWS ( Visitas ), KEEPFILTERS ( Visitas[intento] = 1 ) )
+		formatString: #,0
+		displayFolder: Choferes
+		lineageTag: 0335ffe0-a6b4-59b1-ba45-8928a77a52fd
+
+	/// Parte de las primeras visitas que volvió.
+	measure 'Le vuelve' = DIVIDE ( CALCULATE ( SUM ( Visitas[volvio] ), KEEPFILTERS ( Visitas[intento] = 1 ) ), [Primeras visitas] )
+		formatString: 0.0%
+		displayFolder: Choferes
+		lineageTag: f4ece3d2-df88-51ef-8aa9-2bb22ef50145
+
+	/// Lo que le volvería a cada chofer si todos hicieran la misma mezcla de rutas.
+	measure 'Con las mismas rutas' =
+			VAR Todas = CALCULATE ( [Primeras visitas], REMOVEFILTERS ( Visitas[chofer] ), REMOVEFILTERS ( Rutas ) )
+			RETURN
+			    SUMX (
+			        ALL ( Rutas[ruta] ),
+			        [Le vuelve] * DIVIDE ( CALCULATE ( [Primeras visitas], REMOVEFILTERS ( Visitas[chofer] ) ), Todas )
+			    )
+		formatString: 0.0%
+		displayFolder: Choferes
+		lineageTag: 554005e4-31fa-5f83-be33-8d5c00f9eeef
+
+	measure 'Va a la ruta larga' = DIVIDE ( CALCULATE ( [Primeras visitas], KEEPFILTERS ( Rutas[ruta] = "Ruta larga" ) ), [Primeras visitas] )
+		formatString: 0%
+		displayFolder: Choferes
+		lineageTag: de1c620c-02d6-5393-aaa6-3bd915f7d62e
+
+	measure 'Fondo de ruta' =
+			VAR V = [Le vuelve]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( V ), BLANK (), V >= 0.15, "#0F3828", V >= 0.12, "#1D5A41", V >= 0.08, "#C7AB6E", V >= 0.06, "#E3D5BA", "#FFFAF4" )
+		displayFolder: Formato
+		lineageTag: 49cc3b6c-f1a4-5e5c-8c55-0bb196ec057f
+
+	measure 'Letra de ruta' = IF ( [Le vuelve] >= 0.12, "#FFFAF4", "#042315" )
+		displayFolder: Formato
+		lineageTag: faa75ab1-4017-59d1-a46e-f820e6232949
+
+	measure 'Vuelve (tarjeta)' = IF ( ISBLANK ( [Pedidos entregados] ), "Sin pedidos", FORMAT ( COALESCE ( [Vuelve], 0 ), "0.0%", "es-ES" ) )
+		displayFolder: Tarjetas
+		lineageTag: abca99ee-09ac-52fb-a763-30754071f13b
+
+	measure 'Espera promedio (tarjeta)' = IF ( ISBLANK ( [Espera promedio] ), "Sin pedidos", FORMAT ( [Espera promedio], "#,0.0", "es-ES" ) )
+		displayFolder: Tarjetas
+		lineageTag: 2d1f71d6-d1ac-5b18-b7fa-48b8bcdd5a16
+
+	measure 'La mitad esperó hasta (tarjeta)' = IF ( ISBLANK ( [La mitad esperó hasta] ), "Sin pedidos", FORMAT ( [La mitad esperó hasta], "#,0", "es-ES" ) )
+		displayFolder: Tarjetas
+		lineageTag: 35260ecb-40d6-5585-8cfc-bf917d603ad7
+
+	measure 'Nueve de cada diez, hasta (tarjeta)' = IF ( ISBLANK ( [Nueve de cada diez, hasta] ), "Sin pedidos", FORMAT ( [Nueve de cada diez, hasta], "#,0", "es-ES" ) )
+		displayFolder: Tarjetas
+		lineageTag: 4019cab0-9e98-55ca-8294-117e787a42b1
+
+	measure 'A tiempo (tarjeta)' = IF ( ISBLANK ( [Pedidos entregados] ), "Sin pedidos", FORMAT ( COALESCE ( [A tiempo], 0 ), "0.0%", "es-ES" ) )
+		displayFolder: Tarjetas
+		lineageTag: 0606bbc3-3ab4-51dd-8c65-f4b2026b7667
+
+	measure 'Costo por mes (o cero)' = COALESCE ( [Costo por mes], 0 )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Tarjetas
+		lineageTag: 5e1d2f12-0c11-54de-b248-e55abe865e50
+
+	measure 'Terminaron en pérdida (o cero)' = COALESCE ( [Terminaron en pérdida], 0 )
+		formatString: #,0
+		displayFolder: Tarjetas
+		lineageTag: ffbd71c4-0370-542d-ac32-e75b0638e8d2
+
+	measure 'Ahorro por mes (o cero)' = COALESCE ( [Ahorro por mes], 0 )
+		formatString: \$ #,0;-\$ #,0;\$ 0
+		displayFolder: Tarjetas
+		lineageTag: bfd19786-112b-5202-8f3c-fd7a9b4e13ee
+
+	measure 'Lo que deja si vuelve' = IF ( ISBLANK ( [Deja si vuelve] ), "Ninguno volvió", FORMAT ( [Deja si vuelve], "$ #,0;-$ #,0;$ 0", "es-ES" ) )
+		displayFolder: Tarjetas
+		lineageTag: 7e671759-34ad-5209-b751-79419af9ffd8
+
+	column 'Columna'
+		dataType: int64
+		isHidden
+		lineageTag: 5c80a6b0-f959-583c-a862-96329d43c070
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [x]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = calculated
+		mode: import
+		source = ROW ( "x", 0 )
+

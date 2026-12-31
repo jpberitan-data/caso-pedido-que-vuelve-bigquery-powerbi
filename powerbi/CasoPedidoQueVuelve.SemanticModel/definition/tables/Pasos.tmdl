@@ -1,0 +1,27 @@
+table Pasos
+	lineageTag: e13e2d94-03a4-5f33-b52a-4e36843c3879
+
+	column 'Paso'
+		dataType: string
+		lineageTag: 237ed0b6-9825-5067-9469-9809d96beefc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Paso]
+		sortByColumn: 'Valor'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor'
+		dataType: int64
+		isHidden
+		lineageTag: 94ea55e9-258f-59bb-b47b-b366f70ec5f5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Valor]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Pasos = calculated
+		mode: import
+		source = DATATABLE ( "Paso", STRING, "Valor", INTEGER, { { "Dejaba", 1 }, { "Viaje de nuevo", 2 }, { "Reprogramar", 3 }, { "Mercadería perdida", 4 } } )
+

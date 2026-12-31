@@ -1,0 +1,116 @@
+table Pedidos
+	lineageTag: 0c7d428d-9d84-5d62-939a-1756404078f8
+
+	column 'nro_pedido'
+		dataType: string
+		isHidden
+		lineageTag: 17f52d10-56b6-507f-a2b0-60491876548e
+		summarizeBy: none
+		sourceColumn: nro_pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fecha_pedido'
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 3709e3cb-2c0b-585b-a3a1-f09e439dffce
+		summarizeBy: none
+		sourceColumn: fecha_pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'cod_ruta'
+		dataType: string
+		isHidden
+		lineageTag: b378786c-f24c-57d3-ab18-c65629bb6e8e
+		summarizeBy: none
+		sourceColumn: cod_ruta
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'rubro'
+		dataType: string
+		lineageTag: 1492ced5-c757-5bfb-adc0-cbe7d1c852dc
+		summarizeBy: none
+		sourceColumn: rubro
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'importe'
+		dataType: double
+		isHidden
+		lineageTag: 0e3c93ca-3056-5d63-b4ae-f824e0756100
+		summarizeBy: none
+		sourceColumn: importe
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'dejaba'
+		dataType: double
+		isHidden
+		lineageTag: 6434fc0c-f211-5e74-a440-f30926c66d34
+		summarizeBy: none
+		sourceColumn: dejaba
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'veces_que_volvio'
+		dataType: int64
+		isHidden
+		lineageTag: 1c7e8499-2dbe-5ebd-994c-a612386fe161
+		summarizeBy: none
+		sourceColumn: veces_que_volvio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'costo_de_volver'
+		dataType: double
+		isHidden
+		lineageTag: 2a74e8ae-f6bd-589b-a613-9c4aff9a79c7
+		summarizeBy: none
+		sourceColumn: costo_de_volver
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'dejo'
+		dataType: double
+		isHidden
+		lineageTag: 533e64ba-2e53-58ab-a8e1-2db5c3100441
+		summarizeBy: none
+		sourceColumn: dejo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'dias_de_espera'
+		dataType: int64
+		lineageTag: 79e2f131-d97b-55e5-8571-f76fbc0041c4
+		summarizeBy: none
+		sourceColumn: dias_de_espera
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'a_tiempo'
+		dataType: boolean
+		isHidden
+		lineageTag: 78c1444d-7f91-5489-9de3-c6a73c6525c8
+		summarizeBy: none
+		sourceColumn: a_tiempo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Pedidos = m
+		mode: import
+		source =
+				let
+				    Origen = GoogleBigQuery.Database([BillingProject = Proyecto]),
+				    Base = Origen{[Name = Proyecto]}[Data],
+				    Esquema = Base{[Name = "entregas", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "pedidos", Kind = "Table"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"nro_pedido", "fecha_pedido", "cod_ruta", "rubro", "importe", "dejaba", "veces_que_volvio", "costo_de_volver", "dejo", "dias_de_espera", "a_tiempo"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"nro_pedido", type text}, {"fecha_pedido", type date}, {"cod_ruta", type text}, {"rubro", type text}, {"importe", type number}, {"dejaba", type number}, {"veces_que_volvio", Int64.Type}, {"costo_de_volver", type number}, {"dejo", type number}, {"dias_de_espera", Int64.Type}, {"a_tiempo", type logical}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "61b66a5ee668cea6cdef",
+  "displayName": "Los motivos",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'fondo-motivos.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "fondo-motivos.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "b6b09adb9d4140478fff",
+      "target": "c08a89f8483541ed00ad",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b6b09adb9d4140478fff",
+      "target": "bcfe68bdd98272b9a921",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b6b09adb9d4140478fff",
+      "target": "606b613c5a0d3f8d8999",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b6b09adb9d4140478fff",
+      "target": "2cf6e861f12317620b79",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b6b09adb9d4140478fff",
+      "target": "2a9ba5305c9903b53775",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b6b09adb9d4140478fff",
+      "target": "2827ad6e394148087a9b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b6b09adb9d4140478fff",
+      "target": "7d8d1ea5f7f29e297471",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b6b09adb9d4140478fff",
+      "target": "247ff8747a8b750d723a",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2cf6e861f12317620b79",
+      "target": "c08a89f8483541ed00ad",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2cf6e861f12317620b79",
+      "target": "bcfe68bdd98272b9a921",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2cf6e861f12317620b79",
+      "target": "606b613c5a0d3f8d8999",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2cf6e861f12317620b79",
+      "target": "b6b09adb9d4140478fff",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2cf6e861f12317620b79",
+      "target": "2a9ba5305c9903b53775",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2cf6e861f12317620b79",
+      "target": "2827ad6e394148087a9b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2cf6e861f12317620b79",
+      "target": "7d8d1ea5f7f29e297471",
+      "type": "NoFilter"
+    },
+    {
+      "source": "2cf6e861f12317620b79",
+      "target": "247ff8747a8b750d723a",
+      "type": "NoFilter"
+    }
+  ]
+}

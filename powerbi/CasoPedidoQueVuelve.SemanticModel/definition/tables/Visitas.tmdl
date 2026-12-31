@@ -1,0 +1,97 @@
+table Visitas
+	lineageTag: 2e380105-c4f9-5290-9cee-b894a9913ab0
+
+	column 'nro_pedido'
+		dataType: string
+		isHidden
+		lineageTag: 752f7051-c27b-588d-bb85-f2dd56f4bb5f
+		summarizeBy: none
+		sourceColumn: nro_pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'chofer'
+		dataType: string
+		lineageTag: 405ad863-738d-5d32-a4c7-4233622c90d9
+		summarizeBy: none
+		sourceColumn: chofer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'resultado'
+		dataType: string
+		lineageTag: 6145d860-51f1-59c4-8c32-3de6b2bcb065
+		summarizeBy: none
+		sourceColumn: resultado
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'intento'
+		dataType: int64
+		isHidden
+		lineageTag: 4ba6b606-6d17-5ecc-9434-25dd304c5752
+		summarizeBy: none
+		sourceColumn: intento
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'volvio'
+		dataType: int64
+		isHidden
+		lineageTag: bef967ad-39b2-559d-b3f7-e7d58b422879
+		summarizeBy: none
+		sourceColumn: volvio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'costo_viaje'
+		dataType: double
+		isHidden
+		lineageTag: cbf17373-3fae-54f5-81a5-d35c7622d41f
+		summarizeBy: none
+		sourceColumn: costo_viaje
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'costo_reprogramar'
+		dataType: double
+		isHidden
+		lineageTag: 801bcd4c-fdb5-585c-9e16-34d03f38596d
+		summarizeBy: none
+		sourceColumn: costo_reprogramar
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'mercaderia_perdida'
+		dataType: double
+		isHidden
+		lineageTag: 5ebe6b85-6797-5d37-9800-c38ea8497cb3
+		summarizeBy: none
+		sourceColumn: mercaderia_perdida
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'costo_de_volver'
+		dataType: double
+		isHidden
+		lineageTag: ff67e3e3-604b-5878-99c6-9c94160e8c39
+		summarizeBy: none
+		sourceColumn: costo_de_volver
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Visitas = m
+		mode: import
+		source =
+				let
+				    Origen = GoogleBigQuery.Database([BillingProject = Proyecto]),
+				    Base = Origen{[Name = Proyecto]}[Data],
+				    Esquema = Base{[Name = "entregas", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "visitas", Kind = "Table"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"nro_pedido", "chofer", "resultado", "intento", "volvio", "costo_viaje", "costo_reprogramar", "mercaderia_perdida", "costo_de_volver"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"nro_pedido", type text}, {"chofer", type text}, {"resultado", type text}, {"intento", Int64.Type}, {"volvio", Int64.Type}, {"costo_viaje", type number}, {"costo_reprogramar", type number}, {"mercaderia_perdida", type number}, {"costo_de_volver", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

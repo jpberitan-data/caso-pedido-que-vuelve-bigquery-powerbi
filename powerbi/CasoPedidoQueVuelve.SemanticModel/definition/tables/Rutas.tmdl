@@ -1,0 +1,36 @@
+table Rutas
+	lineageTag: 780dd337-453d-5f3f-a1a0-d5c16e4d4033
+
+	column 'cod_ruta'
+		dataType: string
+		isHidden
+		lineageTag: 3cb3f4ea-6d03-5f52-af41-18dbce3ba1ac
+		summarizeBy: none
+		sourceColumn: cod_ruta
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ruta'
+		dataType: string
+		lineageTag: ee2fdd5b-5eab-549d-a23e-c53691b93eda
+		summarizeBy: none
+		sourceColumn: ruta
+		sortByColumn: 'cod_ruta'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Rutas = m
+		mode: import
+		source =
+				let
+				    Origen = GoogleBigQuery.Database([BillingProject = Proyecto]),
+				    Base = Origen{[Name = Proyecto]}[Data],
+				    Esquema = Base{[Name = "entregas", Kind = "Schema"]}[Data],
+				    Tabla = Esquema{[Name = "rutas", Kind = "Table"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"cod_ruta", "ruta"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"cod_ruta", type text}, {"ruta", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,16 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-UY
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+ref table Pedidos
+ref table Visitas
+ref table Rutas
+ref table Calendario
+ref table Pasos
+ref table Baja
+ref table Medidas
+

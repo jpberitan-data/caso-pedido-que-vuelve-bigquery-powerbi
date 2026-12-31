@@ -1,0 +1,66 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/2.0.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY24SU06",
+      "reportVersionAtImport": "5.55",
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "TemaBeritan.json",
+      "reportVersionAtImport": "5.55",
+      "type": "RegisteredResources"
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY24SU06",
+          "path": "BaseThemes/CY24SU06.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "TemaBeritan.json",
+          "path": "TemaBeritan.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "fondo-resumen.png",
+          "path": "fondo-resumen.png",
+          "type": "Image"
+        },
+        {
+          "name": "fondo-motivos.png",
+          "path": "fondo-motivos.png",
+          "type": "Image"
+        },
+        {
+          "name": "fondo-espera.png",
+          "path": "fondo-espera.png",
+          "type": "Image"
+        },
+        {
+          "name": "fondo-choferes.png",
+          "path": "fondo-choferes.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  }
+}

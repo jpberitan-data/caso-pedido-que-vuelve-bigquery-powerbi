@@ -1,0 +1,67 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "19102f47f90ad2682093",
+  "displayName": "Rutas y choferes",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'fondo-choferes.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "fondo-choferes.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "fdc6748f1f03c0b8c339",
+      "target": "4b1e337e0be0a616d7f0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fdc6748f1f03c0b8c339",
+      "target": "fc6a1be14d1fe7b2ec2f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "fdc6748f1f03c0b8c339",
+      "target": "1d4f6dc773831afa8f8f",
+      "type": "NoFilter"
+    }
+  ]
+}
